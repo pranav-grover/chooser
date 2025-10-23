@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DX Chooser</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #333;
+            margin: 0;
+        }
+
+        div {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+            gap: 0rem;
+        }
+
+        div p {
+            color: #bbb;
+        }
+    </style>
+    <script src="random.js" defer></script>
+</head>
+<body>
+    <div>
+        <h1></h1>
+        <p><i>This order changes automatically every day.</i></p>
+    </div>
+    <script>
+        // NOTICE 2020-04-18
+        // Please see the comments below about why this is not a great PRNG.
+
+        // Read summary by @bryc here:
+        // https://github.com/bryc/code/blob/master/jshash/PRNGs.md
+
+        // Have a look at js-arbit which uses Alea:
+        // https://github.com/blixt/js-arbit
+
+        /**
+         * Creates a pseudo-random value generator. The seed must be an integer.
+         *
+         * Uses an optimized version of the Park-Miller PRNG.
+         * http://www.firstpr.com.au/dsp/rand31/
+         */
+        function Random(seed) {
+        this._seed = seed % 2147483647;
+        if (this._seed <= 0) this._seed += 2147483646;
+        }
+
+        /**
+         * Returns a pseudo-random value between 1 and 2^32 - 2.
+         */
+        Random.prototype.next = function () {
+        return this._seed = this._seed * 16807 % 2147483647;
+        };
+
+
+        /**
+         * Returns a pseudo-random floating point number in range [0, 1).
+         */
+        Random.prototype.nextFloat = function (opt_minOrMax, opt_max) {
+            // We know that result of next() will be 1 to 2147483646 (inclusive).
+            return (this.next() - 1) / 2147483646;
+        };
+
+        const users = [
+            'S', 'J', 'P', 'D', 'T'
+        ];
+
+        const currentDate = new Date(Date.now());
+        const seed = currentDate.getUTCDate() + currentDate.getUTCMonth() + currentDate.getUTCFullYear();
+
+        console.log('Seed:', seed);
+
+        const random = new Random(seed);
+        random.next(); // Discard first value
+
+        const shuffledUsers = users
+            .map(value => ({ value, sort: random.next() }))
+            .sort((a, b) => a.sort - b.sort)
+            .map(({ value }) => value);
+
+        document.querySelector('h1').textContent = shuffledUsers.join(', ');
+    </script>
+</body>
+</html>

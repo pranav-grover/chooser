@@ -75,9 +75,14 @@
             return (this.next() - 1) / 2147483646;
         };
 
-        const users = [
-            'S', 'J', 'P', 'D', 'T'
+        let users = [
+            'S', 'J', 'P', 'D', 'T', 'K'
         ];
+
+        const url = new URL(window.location.href)
+        if(url.searchParams.has('users')) {
+            users = decodeURIComponent(url.searchParams.get('users')).split(',')
+        }
 
         const currentDate = new Date(Date.now());
         const seed = currentDate.getUTCDate() + currentDate.getUTCMonth() + currentDate.getUTCFullYear();
